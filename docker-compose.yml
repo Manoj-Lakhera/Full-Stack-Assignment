@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - WEBHOOK_SECRET=your_webhook_secret_here
+      - FCM_DRY_RUN=true
+    depends_on:
+      - redis
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+  worker:
+    build: .
+    command: npm run worker
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - FCM_DRY_RUN=true
+    depends_on:
+      - redis
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+volumes:
+  redis_data:

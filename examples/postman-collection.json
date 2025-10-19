@@ -1,0 +1,176 @@
+{
+  "info": {
+    "name": "Event Queue Push API",
+    "description": "Collection for testing the webhook processing pipeline",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Valid Webhook",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Signature",
+            "value": "{{signature}}"
+          },
+          {
+            "key": "X-Timestamp",
+            "value": "{{timestamp}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event_id\": \"evt_{{$randomInt}}\",\n  \"type\": \"order.created\",\n  \"data\": {\n    \"order_id\": \"ord_{{$randomInt}}\",\n    \"userId\": \"user_{{$randomInt}}\",\n    \"amount\": {{$randomInt}}\n  }\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/webhook/order.created",
+          "host": ["{{base_url}}"],
+          "path": ["api", "webhook", "order.created"]
+        }
+      }
+    },
+    {
+      "name": "Duplicate Webhook",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Signature",
+            "value": "{{signature}}"
+          },
+          {
+            "key": "X-Timestamp",
+            "value": "{{timestamp}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event_id\": \"evt_duplicate_test\",\n  \"type\": \"order.created\",\n  \"data\": {\n    \"order_id\": \"ord_duplicate\",\n    \"userId\": \"user_duplicate\",\n    \"amount\": 1000\n  }\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/webhook/order.created",
+          "host": ["{{base_url}}"],
+          "path": ["api", "webhook", "order.created"]
+        }
+      }
+    },
+    {
+      "name": "Invalid Signature",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Signature",
+            "value": "invalid_signature"
+          },
+          {
+            "key": "X-Timestamp",
+            "value": "{{timestamp}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event_id\": \"evt_invalid\",\n  \"type\": \"order.created\",\n  \"data\": {\n    \"order_id\": \"ord_invalid\",\n    \"userId\": \"user_invalid\",\n    \"amount\": 1000\n  }\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/webhook/order.created",
+          "host": ["{{base_url}}"],
+          "path": ["api", "webhook", "order.created"]
+        }
+      }
+    },
+    {
+      "name": "Old Timestamp",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Signature",
+            "value": "{{signature}}"
+          },
+          {
+            "key": "X-Timestamp",
+            "value": "1234567890"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event_id\": \"evt_old\",\n  \"type\": \"order.created\",\n  \"data\": {\n    \"order_id\": \"ord_old\",\n    \"userId\": \"user_old\",\n    \"amount\": 1000\n  }\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/webhook/order.created",
+          "host": ["{{base_url}}"],
+          "path": ["api", "webhook", "order.created"]
+        }
+      }
+    },
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/health",
+          "host": ["{{base_url}}"],
+          "path": ["api", "health"]
+        }
+      }
+    },
+    {
+      "name": "Metrics",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/metrics",
+          "host": ["{{base_url}}"],
+          "path": ["api", "metrics"]
+        }
+      }
+    },
+    {
+      "name": "Admin Events",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/admin/events",
+          "host": ["{{base_url}}"],
+          "path": ["api", "admin", "events"]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "webhook_secret",
+      "value": "your_webhook_secret_here"
+    },
+    {
+      "key": "signature",
+      "value": "{{$randomInt}}"
+    },
+    {
+      "key": "timestamp",
+      "value": "{{$timestamp}}"
+    }
+  ]
+}
